@@ -1,0 +1,47 @@
+/* Image rows follow the original module boundaries. */
+.plates{--gutter:12px;display:grid;gap:16px;min-width:0;margin:28px 0 32px}
+.plate-row{display:flex;align-items:start;gap:var(--gutter);min-width:0}
+.plates .plate-row figure{flex:var(--ratio) 1 0%;position:static;min-width:0;aspect-ratio:auto;max-height:none;margin:0}
+.plates .plate-row a.zoom{position:relative;display:block;inset:auto;width:100%;height:auto;aspect-ratio:var(--ratio);overflow:hidden;outline-offset:3px}
+.plates .plate-row figure img{display:block;width:100%;height:100%;object-fit:contain;max-height:none}
+.story .plates .plate-row a.zoom{background:#efeee8;box-shadow:inset 0 0 0 1px #13273a14}
+.plates figcaption{font-size:14px;line-height:1.35;margin:7px 0 0;text-align:center}
+.story .paired{display:flow-root;margin:32px 0}
+.story .paired:first-child{margin-top:0}
+.story .paired .text{margin:0}
+.story .paired .text h2:first-child{margin-top:0}
+.story .paired figure{float:right;width:43%;margin:5px 0 12px 24px}
+.story .paired figure img{width:100%;max-height:310px}
+.story .zoom{position:relative}
+.story .zoom:after{content:"↗";position:absolute;bottom:5px;right:5px;padding:1px 7px;background:#0c1928cf;color:white;font-size:16px;opacity:0}
+.story .zoom:is(:hover,:focus-visible):after{opacity:1}
+.story>figure:has(.zoom) img{max-height:520px}
+.gallery .plates{flex:2 1 53%;margin:0;gap:14px}
+.gallery .plates[data-count="6"]{flex-basis:100%}
+.gallery>.plates .plate-row figure:first-of-type img{max-height:none}
+.gallery>figure:not(:first-of-type){max-height:60vh}
+dialog .detail-toggle{top:12px;left:50%;right:auto;transform:translateX(-50%);font-size:15px;line-height:2.4;border:1px solid #fff6}
+dialog output{max-width:90vw;line-height:1.6;text-align:center}
+@media(max-width:740px){
+.plates{--gutter:8px;gap:12px;margin:22px 0 26px}
+.plates figcaption{font-size:14px;line-height:1.5}
+.gallery .plates{flex-basis:100%}
+.story .paired figure{margin-left:18px}
+}
+@media(max-width:580px){
+.story .paired{display:flex;flex-direction:column;margin:24px 0}
+.story .paired figure{float:none;order:2;margin:16px auto 0;width:100%}
+.story .paired figure img{max-height:235px;width:auto}
+.plates:is([data-count="10"],[data-count="8"],[data-count="6"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}
+.plates:is([data-count="10"],[data-count="8"],[data-count="6"]) .plate-row{display:contents}
+.plates:is([data-count="10"],[data-count="8"],[data-count="6"]) .plate-row a.zoom{aspect-ratio:1.22}
+.story .plates[data-count="3"] .plate-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:4px 0 8px}
+.story .plates[data-count="3"] .plate-row figure{flex:0 0 44%;scroll-snap-align:start}
+.story .plates[data-count="3"] .plate-row figure:only-child{flex-basis:100%}
+.story .plates[data-count="3"] .plate-row figure:last-child{scroll-snap-align:end}
+.story:has(.plates) .plates .zoom:after{display:none}
+dialog img{max-width:100%;max-height:78dvh}
+dialog button:nth-child(2),dialog button:nth-child(4){bottom:1%;top:auto}
+dialog output{bottom:2%;max-width:65vw}
+}
+

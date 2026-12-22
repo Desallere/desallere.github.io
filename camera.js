@@ -39,6 +39,7 @@
    print.width=w;print.height=h
    print.getContext('2d').drawImage(landscape,left,0,w,h,0,0,w,h)
    record=book.capture(print,landscape.dataset)
+   document.dispatchEvent(new CustomEvent('portfolio-snapshot',{detail:{rank,subject:landscape.dataset.subject}}))
    landscape.dispatchEvent(new Event('snapshot'))
   }else{
    print=document.createElement('img')

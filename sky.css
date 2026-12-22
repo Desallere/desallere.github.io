@@ -3,10 +3,26 @@
 .sky-touch{position:absolute;transform:translate(-50%,-50%);border-radius:50%;z-index:1;padding:0;touch-action:manipulation}
 .sky-touch:is(:hover,:focus-visible){box-shadow:0 0 28px #ffe0a542,inset 0 0 18px #fff4a324;outline:1px dashed #ffe2bb70}
 .shutter{z-index:3}
-.proof{position:absolute;right:53px;bottom:14px;z-index:3;background:#fffdf4;padding:4px 4px 11px;width:100px;transform:rotate(-5deg);box-shadow:0 4px 12px #09152666;animation:appear .32s both;touch-action:manipulation}
+.proof{position:absolute;right:53px;bottom:14px;z-index:3;background:#fffdf4;padding:5px 5px 0;width:130px;transform:rotate(-5deg);box-shadow:0 4px 12px #09152666;animation:appear .32s both;touch-action:manipulation}
 .proof canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
-.proof.rare:after{content:'✦';position:absolute;right:5px;bottom:-4px;color:#bf7518;font-size:13px}
+.proof{--stamp:#405873;--light:#8da6b8;color:var(--stamp);overflow:hidden}
+.proof[data-rank=SR]{--stamp:#336967;--light:#66aaa0}
+.proof[data-rank=UR]{--stamp:#995123;--light:#eda451}
+.proof .grade{display:flex;align-items:center;justify-content:space-between;height:24px;padding:0 4px;font:750 13px/1 DM,sans-serif;letter-spacing:.06em}
+.grade i{display:flex;gap:4px}
+.grade b{display:block;background:var(--light);width:9px;height:9px;clip-path:polygon(42% 0,58% 0,58% 22%,78% 22%,78% 42%,100% 42%,100% 58%,78% 58%,78% 78%,58% 78%,58% 100%,42% 100%,42% 78%,22% 78%,22% 58%,0 58%,0 42%,22% 42%,22% 22%,42% 22%)}
+@media(prefers-reduced-motion:no-preference){
+ .proof canvas{animation:develop .56s ease-out both}
+ .proof .grade{animation:imprint .28s .32s both}
+ .grade b{animation:twinkle .32s var(--delay) both}
+ .proof[data-rank=UR]::after{content:'';position:absolute;inset:0 0 24px;pointer-events:none;background:linear-gradient(110deg,transparent 38%,#ffebac88 50%,transparent 62%);animation:glint .8s .45s both}
+ @keyframes develop{from{opacity:.12;filter:sepia(.8)}to{opacity:1;filter:none}}
+ @keyframes imprint{from{opacity:0;transform:translateY(-4px)}}
+ @keyframes twinkle{0%{transform:scale(0)}60%{transform:scale(1.45)}100%{transform:scale(1)}}
+ @keyframes glint{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+}
 .proof:is(:hover,:focus-visible){scale:1.07}
+.night .proof{right:32%;bottom:16px}
 @keyframes appear{from{opacity:0;transform:translate(15px,3px) scale(.55);filter:brightness(1.8)}to{opacity:1;transform:rotate(-5deg)}}
 dialog.postcard{background:#061120eb}
 .postcard .frame{padding:12px 12px 16px;background:#fffaf0;width:min(82vw,108vh,810px);box-shadow:0 5px 36px #090e19aa}
@@ -18,8 +34,49 @@ dialog.postcard{background:#061120eb}
  .mast{min-height:190px}
  .mast h1{max-width:55vw;font-size:clamp(27px,7.9vw,43px)}
  .mast a{font-size:14px}
- .proof{right:41px;bottom:5px;width:72px;padding:3px 3px 8px}
+ .proof{right:41px;bottom:5px;width:100px;padding:3px 3px 0}
+ .night .proof{left:0;right:auto;bottom:10px}
  .frame div{font-size:13px}
  .postcard .frame{width:91vw}
 }
 @media(prefers-reduced-motion:reduce){.proof{animation:none}.sky-touch,.shutter{transition:none}}
+.night .shutter.collection,.mast .shutter.collection{right:43px;opacity:.8}
+.shutter.collection:is(:hover,:focus-visible){opacity:1}
+.mast .proof{right:95px}
+.grade small{font:600 10px DM,sans-serif;letter-spacing:0}
+dialog.fieldbook{background:#061120b8;color:#16283b;padding:10px;overscroll-behavior:contain}
+.fieldbook .folio{background:#faf8f0;width:min(100%,760px);max-height:96%;overflow:auto;padding:20px 25px;box-shadow:0 12px 52px #08152566;text-align:left;scrollbar-width:thin}
+.fieldbook button{position:static;background:none;color:inherit;padding:5px 0;font:600 14px/1.4 DM,sans-serif;border-radius:0;letter-spacing:0;min-width:0;text-align:left}
+.fieldbook button:focus-visible{outline:2px solid #99512a;outline-offset:2px}
+.fieldbook button:is(:hover,[aria-pressed=true]):enabled{color:#9a492c}
+.booktop,.bookrow,.cardline,.caption,.bookfoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.booktop,.caption,.bookfoot,.cardline{justify-content:space-between}
+.booktitle,.fieldbook .bookclose{font:700 25px/1.2 DM,sans-serif;letter-spacing:-.04em}
+.fieldbook .bookclose{width:32px;text-align:center}
+.bookrow{gap:6px 20px;border-bottom:1px solid #d5d1c6;margin:8px 0 13px;padding-bottom:5px}
+.bookrow button[aria-pressed=true]{box-shadow:0 2px #a6502b}
+.bookrow .remove,.bookrow .tally{margin-left:auto}
+.bookrow.sections{border:0;gap:5px 19px;margin:0 0 10px;color:#526275}
+.bookrow.sections button,.bookrow.sections,.bookrow .tally,.bookfoot,.booknote{font:500 13px/1.45 DM,sans-serif}
+.bookfoot,.booknote{color:#566374;margin-top:14px}
+.bookfoot label,.bookfoot input{cursor:pointer;accent-color:#97452b;vertical-align:middle}
+.contactsheet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.fieldbook .specimen{position:relative;display:block;width:100%;background:#fffef9;border:1px solid #ddd9ce;padding:5px;color:#25384b;box-shadow:0 2px 3px #1b2b3910}
+.fieldbook .specimen:disabled{background:none;color:#687485;box-shadow:none;cursor:default;border-style:dashed}
+.fieldbook .specimen img,.unseen{display:block;width:100%;max-width:none;aspect-ratio:1.7;object-fit:contain;background:#101e2c;image-rendering:pixelated}
+.fieldbook .unseen{display:grid;place-items:center;background:radial-gradient(#c6c6bc 0.8px,transparent 1px) 0 0/7px 7px,#eeece3;color:#687485;font-size:18px;font-variant-numeric:tabular-nums}
+.cardline{padding:6px 2px 2px;gap:3px;font-size:13px}
+.copies{position:absolute;top:9px;right:9px;background:#101e2cde;font-size:11px;padding:0 4px;color:#fffbea}
+.caption{margin-top:10px;font-size:19px;font-weight:700}
+.rarity{color:#405873;font-size:12px;font-weight:750}
+.rarity.SR{color:#336967}.rarity.UR{color:#995123}
+.fieldbook .bigshot{display:block;width:100%;max-width:none;max-height:51dvh;object-fit:contain;image-rendering:pixelated;background:#101e2c}
+@media(max-width:650px){
+ .night .shutter.collection,.mast .shutter.collection{right:36px}
+ .mast .proof{right:81px}
+ .fieldbook .folio{padding:12px}
+ .contactsheet{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .bookrow,.bookrow.sections{gap:4px 11px}
+ .bookrow.sections button,.cardline,.bookrow .tally{font-size:12px}
+ .booktitle{font-size:21px}
+}

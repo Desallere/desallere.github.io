@@ -10,7 +10,8 @@ const wild={
  fox:['   r   r','   rrorrr','   rbrrrb       ww','  rrrroro      wwr',' bwwwwworrrrr rro','    wwwrrrorrrro','     wrrrrroooo','     orr  oro','     b b  b b'],
 
  hare:[' w  w',' aw w',' aww','  www',' wbwww',' wwwawwww','  awwwwwww','   awwaawww w','  www  wwww'],
- whale:['          ww','       wwww         y','    yyyyyyyyy     yy','  yywyyyyyyyyyy  yyy',' ybyyyyyyyyyyyyyyyyy',' yyyyyyyyyyyyyy  yyy','  wwwwwwwwww      yy','     wwwyy         y','         yy'],
+ deer:['   o o   o','  o o o o','   oo oo',' r  ooo  r','  rrrrrrr','  rrbrro',' bwwrrro','  wwrrro','    wrrro','    wrrrrrrrrrrr w','    wrrlrrrlrrrrrw','    wrrrrlrrrrroo','     wwrrrrrrrroo','     ooowwwwwrro','     o o     oro','     o o     o o','     b b     b b'],
+ squirrel:['         rrrr',' r  r   rroorr',' rrrr   ro  rr',' rbrrr  ro  r','rrwrrr  rro','  wwwrr  rr','  rwwrrrrr','   wrrrrr','  bb   bb'],
 
 }
 // Separate wing poses keep the primaries folded on the upstroke.
@@ -31,9 +32,11 @@ const heronWings=[
  ['wwwwww',' wwwwww','  wwwwww','  wwwwwwa','   wwwwwa','   wwwwawa','    wwwawa','     wwaaa','      wa a','       a'],
  ['wwww','wwwww',' wwwwa',' wwwwa','  wwwa','  wwaa','   waa','   w a']
 ]
-function flight(ctx,animal,p,cx,cy){
- const ink={w:'#fff9e1',a:'#c0d5e4',s:'#7f9ab5',b:'#192036',c:'#945840',k:'#cf874f',u:'#533246',l:'#ffc680',y:'#ffb331'}
+function flight(ctx,animal,p,cx,cy,night){
  const owl=animal==='owl'
+ const ink=owl
+  ?{w:'#b7a6a0',b:'#161d32',c:'#534759',k:'#776172',u:'#303049',l:'#98808a',y:'#d59b60'}
+  :{w:night?'#b6cadb':'#fff9e1',a:night?'#8ca7c0':'#c0d5e4',s:'#657e9c',b:'#192036',y:night?'#c59c6e':'#ffb331'}
  const phase=(p*(owl?10:8))%1
  const beat=owl?[2,2,2,2,1,0,0,1,2,3,4,4,5,3,2,2]:[2,1,0,0,1,2,3,4,4,5,5,3]
  const f=beat[Math.floor(phase*beat.length)]
@@ -79,22 +82,49 @@ function flight(ctx,animal,p,cx,cy){
 
 
 
-function visitor(c,time,p,kind,home,focus){
+// A pair of swallows glide between strokes. Bats bank and dart in shorter arcs.
+function flock(c,bat,p,x,y,h){
+ for(let i=0;i<2;i++){
+  const t=p*Math.PI*2,beat=Math.sin((bat?33:18)*t+i)
+  const u=Math.round(x+i*20+Math.cos(t*2+i)*4)
+  const v=Math.round(y+(i?6:-5)+Math.sin(t*(bat?4:1)+i)*h*(bat?.045:.023))
+  c.fillStyle=bat?'#151a32':'#1f3046'
+  c.fillRect(u-2,v,5,2)
+  if(bat){c.fillRect(u-2,v-1,1,1);c.fillRect(u,v-1,1,1)}
+  else{c.fillRect(u+3,v-1,2,1);c.fillRect(u+3,v+2,2,1);c.fillRect(u-3,v,1,1)}
+  for(let j=1;j<=7;j++){
+   const lift=Math.round((bat?beat:Math.max(-.1,beat))*j*.58)
+   const depth=bat?Math.round((7-j)*.42)+(j===2||j===5?1:0):j<4?2:1
+   for(const side of [-1,1])c.fillRect(u+side*j,v-lift-Math.round(Math.sin(j*.48)*2),1,Math.max(1,depth))
+  }
+ }
+}
+function visitor(c,time,p,kind,home,focus,variant){
  const {width:w,height:h}=c.canvas
  const scale=home&&h>175&&kind!=='ground'?2:1
- const animal=kind==='ground'?(time.type==='snow'?'hare':'fox'):kind==='sky'?(time.light==='night'?'owl':'bird'):'whale'
- const palette={w:'#fff4d9',a:'#a7bdc6',b:'#142239',o:'#813935',r:'#ed7938',y:'#ffbc47'}
+ const night=time.light==='night'
+ const twilight=time.light==='dawn'||time.light==='dusk'
+ const woodland=twilight?['fox','deer','hare']:time.type==='snow'?['hare','hare','fox']:night?['fox','fox','hare']:['fox','squirrel','hare']
+ const flying=night?'owl':'bird'
+ const animal=kind==='ground'?woodland[variant]:kind==='flock'?(night||time.light==='dusk'?'bat':'swallow'):flying
+ const palette={l:'#ffcf8a',w:'#fff4d9',a:'#a7bdc6',b:'#142239',o:'#813935',r:'#ed7938',y:'#ffbc47'}
  const put=(x,y,col)=>{c.fillStyle=palette[col];c.fillRect(Math.round(x),Math.round(y),scale,scale)}
  let x=focus*w+h*(.4-.8*p),y=h*(.27-.09*Math.sin(p*Math.PI))
  if(kind==='ground'){
   const small=focus<.55
   const edge=Math.round(w*(small?.625:.797))
-  const travel=Math.min(1,p*4,(1-p)*4)
-  const perch=edge+Math.round(h*(small?.303:.245)*.57)
-  x=w+(perch-w)*travel
-  y=Math.floor(h*.793)-wild[animal].length*scale-Math.max(0,Math.round((x-edge-20)*.16))-(travel<1?Math.abs(Math.sin(p*47))*2:0)
-  if(p>.75)x+=17*scale
- }else if(kind==='sky'){
+  const progress=Math.min(1,p*3.3,(1-p)*3.3)
+  const travel=progress*progress*(3-2*progress)
+  const perch=edge+Math.round(h*(small?.303:.245)*.54)
+  const width=animal==='fox'||animal==='deer'?18:animal==='squirrel'?14:13
+  x=Math.round(w+(perch-w)*travel)
+  const step=Math.abs(Math.sin(p*(animal==='hare'?46:65)))
+  const feet=Math.floor(h*.793)-Math.floor(Math.max(0,x+6-edge-26)*.16)
+  y=feet-wild[animal].length-(progress<1?Math.round(step*(animal==='hare'?3:1)):0)
+  c.fillStyle='#372c40';c.fillRect(x+3,feet,width-6,1)
+  if(night)Object.assign(palette,{w:'#b7bdce',r:'#bb6644',o:'#673646'})
+  if(p>.696)x+=width-1
+ }else{
   const arc=Math.sin(p*Math.PI)
   if(animal==='owl'){
    x=focus*w+h*(.24-.48*p)
@@ -104,15 +134,17 @@ function visitor(c,time,p,kind,home,focus){
   }
   c.save()
   c.globalAlpha=Math.min(1,p*12,(1-p)*12)
-  flight(c,animal,p,x,y)
+  if(animal==='bat'||animal==='swallow')flock(c,animal==='bat',p,x,y,h)
+  else flight(c,animal,p,x,y,night)
   c.restore()
-  return
+  return animal
  }
  wild[animal].forEach((row,i)=>[...row].forEach((key,j)=>{
   if(key===' ')return
   const wind=animal==='fox'&&j>12?Math.sin(25*p)*(j-12)*.32:0
-  put(x+j*scale*(kind==='ground'&&p>.75?-1:1),y+(i+Math.round(wind))*scale,key)
+  put(x+j*scale*(kind==='ground'&&p>.696?-1:1),y+(i+Math.round(wind))*scale,key)
  }))
+ return animal
 }
 // No network or location reads. Use a shared three-hour forecast for every banner.
 function conditions(date=new Date()){
@@ -179,6 +211,7 @@ function atmosphere(canvas,time,t,event,variant){
   const peak=Math.sin(Math.PI*event),cx=Number(canvas.dataset.focus||.65)*w
   const stars=time.wish||night||type==='snow'||variant===2
   if(stars){
+   canvas.dataset.effect='stars'
    // A small constellation draws itself above the horizon.
    const pts=[[0,0],[9,-6],[18,-2],[26,-6],[34,-2],[29,6],[18,-2]]
    const s=h/140
@@ -192,6 +225,7 @@ function atmosphere(canvas,time,t,event,variant){
     dot(x-1,y,3,1,'#fff3cc');dot(x,y-1,1,3,'#fff3cc')
    }
   }else if(type==='rain'||variant===1){
+   canvas.dataset.effect='rainbow'
    const bands=['#ff9574','#ffce7a','#fff3aa','#93debf','#90ccf5']
    c.globalAlpha=peak*.54
    bands.forEach((col,i)=>{
@@ -199,6 +233,7 @@ function atmosphere(canvas,time,t,event,variant){
     for(let dx=-r;dx<=r;dx+=.65)dot(cx+dx,h*.57-Math.sqrt(r*r-dx*dx),1,2,col)
    })
   }else{
+   canvas.dataset.effect='lantern'
    c.globalAlpha=peak
    for(let i=0;i<6;i++){
     const x=cx+h*(.35*Math.sin(i*3.7)+.05*event),y=h*(.57-event*.46+i%3*.06)
@@ -208,24 +243,63 @@ function atmosphere(canvas,time,t,event,variant){
  }
  c.restore()
 }
+// The eclipse uses the same focal point and radius as the painted sun or moon.
+function eclipse(canvas,focus,p){
+ const c=canvas.getContext('2d'),h=canvas.height
+ const x=Math.round(canvas.width*focus.x),y=Math.round(h*focus.y)
+ const r=focus.radius||Math.round(h*.105),peak=Math.sin(Math.PI*p)**4
+ c.save()
+ c.fillStyle='rgba(11,19,47,'+(.6*peak)+')';c.fillRect(0,0,canvas.width,h)
+ const halo=c.createRadialGradient(x,y,r*.82,x,y,r*2.5)
+ halo.addColorStop(0,'#ffcca4');halo.addColorStop(.18,'#f79a6477');halo.addColorStop(1,'#ffb16c00')
+ c.globalAlpha=peak;c.fillStyle=halo;c.fillRect(x-3*r,y-3*r,6*r,6*r)
+ function circle(cx,size,col){
+  c.fillStyle=col
+  for(let j=-size;j<=size;j++){
+   const a=Math.round(Math.sqrt(size*size-j*j))
+   c.fillRect(cx-a,y+j,2*a+1,1)
+  }
+ }
+ circle(x,r,'#ffdfa0')
+ circle(x+Math.round((p-.5)*r*3),r-1,'#17213b')
+ c.restore()
+}
 function attach(canvas,setup,draw,where,foreground){
  const motion=matchMedia('(prefers-reduced-motion: reduce)')
- let last=0,elapsed=0,frame,visible=true,hold=0,count=0,until=-1,next=32+Math.random()*20,sky=conditions(),timer
+ let last=0,elapsed=0,frame,visible=true,hold=0,count=0,until=-1,next=14+Math.random()*12,sky=conditions(),timer
  const home=canvas.id==='landscape'
  let kind='original',variant=0
+ let bag=[]
  function choose(){
-  const pool=home?['ground','sky','original','magic']:['sky','original','magic','whale']
-  const options=pool.filter(item=>item!==kind)
+  const pool=home?['ground','sky','flock','original','magic']:['sky','original','magic','flock']
+  if(!bag.length){
+   bag=pool.slice()
+   if(Math.random()<.37)bag.push('eclipse')
+  }
+  const options=bag.length===1?bag:bag.filter(item=>item!==kind)
   kind=options[Math.floor(Math.random()*options.length)]
+  bag.splice(bag.indexOf(kind),1)
   variant=Math.floor(Math.random()*3)
  }
  function render(){
   const active=elapsed<until
-  const p=active?(elapsed-until+8)/8:null
-  draw(elapsed,active&&kind==='original'?p:null,active)
-  atmosphere(canvas,sky,elapsed,active&&kind==='magic'?p:null,variant)
-  if(foreground)foreground(elapsed)
-  if(active&&['ground','sky','whale'].includes(kind))visitor(canvas.getContext('2d'),sky,p,kind,home,where().x)
+  const p=active?Math.max(0,(elapsed-until+8)/8):null
+  let animal
+  const visit=()=>animal=visitor(canvas.getContext('2d'),sky,p,kind,home,where().x,variant)
+  const air=()=>{
+   if(active&&kind==='eclipse')eclipse(canvas,where(),p)
+   if(active&&(kind==='sky'||kind==='flock'))visit()
+   atmosphere(canvas,sky,elapsed,active&&kind==='magic'?p:null,variant)
+  }
+  draw(elapsed,active&&kind==='original'?p:null,active,air)
+  if(foreground){
+   air()
+   foreground(elapsed,active&&kind==='ground'?visit:null)
+  }
+  const visibleEvent=active&&(kind==='ground'?p>.23&&p<.77:p>.07&&p<.93)
+  const rare=kind==='eclipse'||animal==='deer'||(kind==='magic'&&sky.wish)
+  canvas.dataset.rank=!visibleEvent?'R':rare&&p>.32&&p<.68?'UR':'SR'
+  canvas.dataset.subject=visibleEvent?(animal||(kind==='magic'?canvas.dataset.effect:kind)):sky.light
   canvas.dataset.weather=sky.type
   canvas.dataset.moment=active?'special':'normal'
   canvas.dataset.light=sky.light
@@ -234,7 +308,7 @@ function attach(canvas,setup,draw,where,foreground){
  function tick(t){
   if(t>=hold&&t-last>=40){
    elapsed+=Math.min(.075,Math.max(0,(t-last)/1000));last=t
-   if(elapsed>=next){choose();until=elapsed+8;next=elapsed+42+Math.random()*24}
+   if(elapsed>=next){choose();until=elapsed+8;next=elapsed+32+Math.random()*18}
    render()
   }
   frame=requestAnimationFrame(tick)
@@ -246,7 +320,7 @@ function attach(canvas,setup,draw,where,foreground){
  function celebrate(){
   choose()
   clearTimeout(timer)
-  until=elapsed+5.1;next=elapsed+45;hold=0;render()
+  until=elapsed+(motion.matches?4:8);next=elapsed+38;hold=0;render()
   if(motion.matches)timer=setTimeout(()=>{until=-1;render()},5200)
  }
  canvas.addEventListener('snapshot',()=>{

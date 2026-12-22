@@ -2,6 +2,7 @@
 const scene=document.querySelector('#landscape')
 if(scene){
 const ctx=scene.getContext('2d'),back=document.createElement('canvas'),front=document.createElement('canvas')
+const grove=document.createElement('canvas')
 let c,w,h,sx,sy,edge,ground,small,seed,clock=0,phase
 const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
 function box(x,y,a,b,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.ceil(a),Math.ceil(b))}
@@ -13,9 +14,6 @@ let d=j*(.13+.085*((j%Math.ceil(size*.16))/(size*.16)))+rand()*size*.025
 box(x-d,y-size+j,d*2,1,col)
 if(rand()<.45)box(x-d-1,y-size+j+1,2*d+2,1,col)
 }}
-function sprite(rows,x,y,colors,k=1,dir=1){
-rows.forEach((row,i)=>[...row].forEach((ch,j)=>{if(colors[ch])box(x+j*k*dir,y+i*k,k,k,colors[ch])}))
-}
 let daylightLow=1
 function paint(light,palette,skyTime){
 daylightLow=skyTime.low
@@ -23,7 +21,7 @@ phase=light
 let r=scene.getBoundingClientRect()
 small=r.width<740;w=Math.round(r.width/(small?1.75:2.35));h=Math.round(r.height/(small?1.75:2.35))
 if(!w||!h)return
-for(let el of [scene,back,front]){el.width=w;el.height=h}
+for(let el of [scene,back,front,grove]){el.width=w;el.height=h}
 seed=308;c=back.getContext('2d')
 sx=Math.round(w*(small?.42:.69));sy=Math.round(h*(.33+.135*daylightLow));edge=Math.round(w*(small?.625:.797));ground=Math.floor(.793*h)
 let horizon=Math.round(h*.674),rad=Math.round(h*.105)
@@ -69,8 +67,19 @@ if(x>edge+25&&rand()<.32)box(x,top-rand()*6,1,7,dark)
 }
 for(let j=0;j<29;j++)box(edge-5+rand()*32,ground+rand()*9+3,rand()*16,rand()*11,rand()<.4?'#172d39':dark)
 for(let j=0;j<9;j++)box(edge-6+rand()*10,ground+5+j*3,9,5,'#0c1928')
-for(let j=0;j<24;j++)pine(w-rand()*(w-edge)*.53,ground,h*(.26+rand()*.59),j<10?'#152738':dark)
-pine(w-4,ground,h*.94,dark)
+// The path runs between the two stands of pines. Keep space for a resting animal.
+const opening=Math.min(w-8,edge+Math.round(h*(small?.303:.245)*.54)+18)
+for(let j=0;j<24;j++){
+ const tx=w-rand()*(w-edge)*.53,th=h*(.26+rand()*.59)
+ c=j<10?front.getContext('2d'):grove.getContext('2d')
+ pine(j<10?tx:Math.max(tx,opening+th*.12),ground,th,j<10?'#152738':dark)
+}
+pine(w-3,ground,h*.94,dark)
+// A low bank covers the entry and hides the paws behind the nearest shrubs.
+for(let a=opening;a<w;a++){
+ const rise=Math.min(13,(a-opening)*.62)+Math.max(0,(a-edge-26)*.16)
+ box(a,ground-rise-1.6*Math.sin(a*1.74),1,20,dark)
+}
 if(!small){
 for(let x=0;x<w*.59;x+=3){
 let k=1-x/(w*.59)
@@ -102,24 +111,29 @@ function photographer(t){
 function draw(t,event,busy){
 clock=t
 c=ctx;c.drawImage(back,0,0)
-if(!busy)for(let i=0;i<(small?1:2);i++){
-let x=sx+h*([-.45,-.29,-.09,.11,.22,-.24][i]+.05*Math.sin(clock*.53+i)),y=h*([.43,.32,.23,.35,.19,.52][i]+.022*Math.cos(clock+i))
-let k=i===1&&!small?2:1
-sprite(['      b','    bbb    t','  bbbbbbb tt',' aybbbbbbtt','  aaaaaa  tt','     a     t'],x,y,{a:'#ffd482',y:'#fff6c8',b:'#192c44',t:'#b73732'},k)
-}
 for(let i=0;i<26;i++)box(sx+Math.sin(t+i*17)*h*.102,h*.68+i*h*.009,4+i%8,1,'#fff1b879')
 if(event!==null){
- let k=small?1:2,u=sx+h*(.32-.65*event)-12*k,v=h*(.27-.105*Math.sin(event*Math.PI))
- for(let i=0;i<15;i++){
- let a=u+i*3*k,b=v+Math.sin(t+i)*5*k
- box(a,b,1,1,'#fff2c1')
- if(i%4===0){box(a-1,b,3,1,'#ffda74');box(a,b-1,1,3,'#ffda74')}
+ // A band of light drifts over the valley and reflects in the ripples.
+ const night=phase==='night',power=Math.sin(Math.PI*event)
+ const colors=night?['#9a8dea','#68dbc7']:['#ffab87','#ffedb6']
+ c.save()
+ for(let i=0;i<w;i+=2){
+  const q=i/h,crest=h*(.26+.09*Math.sin(q*5+t*.62)+.045*Math.cos(q*10-t*.84))
+  const strength=power*(.5+.5*Math.cos((i-sx)/h*3.7))*(.7+.26*Math.cos(q*31+t))
+  for(let j=0;j<10;j++){
+   c.globalAlpha=strength*(.48-.044*j)
+   box(i,crest-j*h*.017,2,h*.017,colors[j>3?0:1])
+  }
+  c.globalAlpha=strength*.36
+  box(i,h*.73+Math.sin(q*6+t)*5,2,2,colors[1])
  }
- sprite(['          ww','       wwww         y','    yyyyyyyyy     yy','  yywyyyyyyyyyy  yyy',' yxwyyyyyyyyyyyyyyyy',' yyyyyyyyyyyyyy  yyy','  wwwwwwwwww      yy','     wwwyy         y','         yy'],u,v,{y:'#ffba39',w:'#fff7c3',x:'#142235'},k)
+ c.restore()
 }
 }
-function foreground(t){
+function foreground(t,groundVisitor){
 c.drawImage(front,0,0)
+if(groundVisitor)groundVisitor()
+c.drawImage(grove,0,0)
 photographer(t)
 for(let i=0;i<(phase==='night'?15:5);i++){
 let x=edge+Math.cos(i*68)*h*.34+Math.sin(clock+i)*4,y=ground-10+Math.sin(i*58)*h*.17+Math.cos(i+clock)*4

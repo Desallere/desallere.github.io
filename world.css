@@ -42,3 +42,104 @@ header nav.open{background:#0c1928}.shelves{grid-template-columns:1fr;gap:38px}.
 .home{container-type:inline-size}
 #landscape{width:100cqw}
 .night:before{inset:0 auto 0 50%;width:100cqw;transform:translateX(-50%)}
+/* Mountain paths continue along the paper margins. */
+body.home,body.inside{
+ background-color:#faf8f0;
+ background-image:radial-gradient(ellipse at 0 36%,#cfdfd64d,transparent 34%),radial-gradient(ellipse at 100% 76%,#fad6ad40,transparent 38%),radial-gradient(#59482207 .75px,transparent 1px);
+ background-size:100% 1350px,100% 1350px,8px 8px
+}
+body>header{position:relative;z-index:5}
+.map-margin{pointer-events:none;position:absolute;inset:0;z-index:-1;overflow:hidden;mask-image:linear-gradient(to right,#000,transparent max(9%,50% - 480px),transparent min(91%,50% + 480px),#000)}
+.map-margin svg{display:block;width:100%;height:100%}
+body:has(.map-margin){position:relative;isolation:isolate}
+#nav a:not(.contact){position:relative}
+#nav a:not(.contact):after{content:"";position:absolute;inset:auto 0 -6px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .28s}
+#nav a:is(:hover,:focus-visible,[aria-current]):after{transform:scaleX(1)}
+#nav a.contact:hover{color:#102138;background:#ffd28c;border-color:#ffd28c}
+:is(.entry,.listing,.poem-entry){position:relative}
+:is(.entry,.listing,.poem-entry):before{
+ content:"";position:absolute;inset:auto 0 -1px;height:1px;background:#ad542e;
+ transform:scaleX(0);transform-origin:0;transition:transform .43s cubic-bezier(.2,.75,.25,1);pointer-events:none
+}
+:is(.entry,.listing,.poem-entry):is(:hover,:focus-within):before{transform:scaleX(1)}
+.finder{display:block;position:relative;overflow:hidden}
+.finder:after{
+ content:"";position:absolute;pointer-events:none;inset:7%;opacity:0;
+ --corner:linear-gradient(#ffefc8 0 0);
+ background:var(--corner) left top,var(--corner) left top,var(--corner) right top,var(--corner) right top,var(--corner) left bottom,var(--corner) left bottom,var(--corner) right bottom,var(--corner) right bottom;
+ background-repeat:no-repeat;background-size:14px 2px,2px 14px;filter:drop-shadow(0 1px 2px #142132a6);
+ transition:opacity .25s,transform .38s;transform:scale(1.12)
+}
+.finder img,.album img,.plates .zoom img{transition:transform .65s cubic-bezier(.18,.72,.21,1),filter .38s}
+:is(.entry,.listing,.album):is(:hover,:focus-within) .finder:after{opacity:1;transform:scale(1)}
+:is(.entry,.listing,.album):is(:hover,:focus-within) .finder img{transform:scale(1.045)}
+.plates .zoom:is(:hover,:focus-visible) img{filter:brightness(1.05)}
+:is(.actions,.resources,.sectiontop,.more,footer) a{transition:transform .23s,color .23s,background-color .23s}
+:is(.actions,.resources,.sectiontop,.more,footer) a:is(:hover,:focus-visible){transform:translateY(-2px)}
+:is(.actions,.resources,.sectiontop,.more,footer) a:active{transform:translateY(1px)}
+body .trail-end{position:relative;height:clamp(114px,12vw,188px);margin-top:44px;overflow:hidden}
+.trail-end canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.trail-end button{position:absolute;bottom:12%;left:76%;transform:translateX(-50%);width:56px;height:58%;min-height:44px;padding:0}
+.trail-end button:focus-visible{outline:1px dashed #ffe5a2}
+body:has(.trail-end) footer.wrap{position:relative;background:#0c1928;color:#fbf6e6;border:0;margin:0 auto;width:100%;padding-inline:max(6%,50% - 580px);padding-block:24px 36px}
+body:has(.trail-end) footer a:hover{color:#ffd28c}
+@media(max-width:840px){#nav a:not(.contact):after{display:none}.map-margin{opacity:.65}}
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-old(root){animation:fade-out .16s both}
+ ::view-transition-new(root){animation:fade-in .28s both}
+ @keyframes fade-in{from{opacity:0}}
+ @keyframes fade-out{to{opacity:0}}
+ @keyframes lift-print{from{opacity:0;translate:0 13px}}
+ @keyframes unfurl{from{clip-path:inset(0 100% 0 0)}}
+ .intro>*,.mast>div,.dossier h1,.paper h1,.project:not(.dossier) h1{animation:lift-print .6s cubic-bezier(.18,.7,.25,1) backwards}
+ .intro p{animation-delay:85ms}.intro .actions{animation-delay:160ms}
+ .sectiontop{animation:unfurl .65s .1s both}
+ dialog[aria-label="Image viewer"][open] img{animation:lift-print .26s both}
+ .fieldbook[open] .folio{animation:lift-print .24s both}
+ .fieldbook .specimen:not(:disabled){animation:lift-print .36s backwards}
+ .shutter:hover svg{transform:translateY(-2px)}
+}
+@media(prefers-reduced-motion:reduce){.finder img,.finder:after,.album img,#nav a:after,.entry:before,.listing:before,.poem-entry:before{transition:none!important}}
+@media print{.map-margin,.trail-end{display:none}}
+@media(max-width:560px){.listing .finder{grid-row:1/3}}
+.trail-end button{cursor:pointer;border:none;background:transparent}
+/* Scroll, loading and direct manipulation */
+.reading-position{position:fixed;z-index:12;inset:0 0 auto;height:3px;pointer-events:none;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#af5834,#ed9b4f 82%,#ffd18c);box-shadow:0 1px #48200c18}
+.awaiting-media{background:linear-gradient(108deg,#deddd4 25%,#faf5e8 45%,#deddd4 65%);background-size:280% 100%}
+@media(prefers-reduced-motion:no-preference){
+ html{scroll-behavior:smooth}
+ @keyframes scan-media{from{background-position:100% 0}to{background-position:0 0}}
+ .awaiting-media{animation:scan-media 1.4s linear infinite}
+ @keyframes enter-print{from{opacity:.28;translate:0 var(--offset)}to{opacity:1;translate:0 0}}
+ @keyframes focus-print{from{clip-path:inset(7% 5%)}to{clip-path:inset(0)}}
+ .arriving{animation:enter-print .52s cubic-bezier(.18,.76,.24,1) var(--beat,0ms) backwards}
+ .arriving>.finder{animation:focus-print .62s cubic-bezier(.16,.72,.24,1) var(--beat,0ms) backwards}
+ @supports (animation-timeline:view()){
+  @keyframes lens-depth{0%,100%{scale:1.065}32%,68%{scale:1}}
+  .finder,.plates .zoom{view-timeline-name:--frame-scroll}
+  .finder img,.plates .zoom img{animation:lens-depth linear both;animation-timeline:--frame-scroll;animation-range:entry 0% exit 100%}
+  .finder img.awaiting-media,.plates .zoom img.awaiting-media{animation:scan-media 1.4s linear infinite}
+ }
+ .finder img{transition:transform .42s cubic-bezier(.19,.72,.24,1)}
+ :is(.entry,.listing,.album):is(:hover,:focus-within,:active) .finder img{transform:translate(var(--pan-x,0%),var(--pan-y,0%)) scale(1.085)}
+ :is(.entry,.listing,.album):is(:hover,:focus-within,:active) .finder:after{transform:translate(var(--aim-x,0%),var(--aim-y,0%));opacity:1}
+ .finder:after{transition:opacity .18s,transform .26s ease-out}
+ ::view-transition-group(selected-cover){animation-duration:.48s;animation-timing-function:cubic-bezier(.2,.74,.2,1)}
+ ::view-transition-image-pair(selected-cover){overflow:hidden}
+ ::view-transition-old(selected-cover),::view-transition-new(selected-cover){height:100%;width:100%;object-fit:cover}
+ .toc a,.study-nav a{transition:color .22s,background-color .22s}
+ .story .zoom{transition:filter .25s}
+ .story .zoom:hover{filter:brightness(1.055)}
+ @media(max-width:840px){
+  header #nav{display:grid;grid-template-columns:1fr 1fr;position:absolute;inset:64px 0 auto;background:#0c1928;padding:20px 5%;z-index:3;gap:0 20px;font-size:17px;clip-path:inset(0 0 100%);visibility:hidden;transition:clip-path .29s ease,visibility 0s .29s}
+  header #nav.open{clip-path:inset(0);visibility:visible;transition-delay:0s}
+  #nav a{opacity:0;translate:0 -8px;transition:opacity .2s,translate .29s}
+  #nav.open a{opacity:1;translate:none;transition-delay:.065s}
+  #nav.open a:nth-child(n+3){transition-delay:.115s}
+  #nav.open a:nth-child(n+5){transition-delay:.165s}
+ }
+}
+@media print{.reading-position{display:none}}
+/* Use the gallery's intrinsic ratios until the browser has decoded each still. */
+figure[data-index] img.awaiting-media{aspect-ratio:var(--ratio);width:100%;display:block;object-fit:contain;color:transparent}

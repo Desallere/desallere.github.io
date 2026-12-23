@@ -108,10 +108,26 @@ function photographer(t){
  c.drawImage(atlas,pose*38,wind*48,38,48,left,ground-height+Math.round(scale),Math.round(38*scale),height)
 }
 
+const ripples=[]
 function draw(t,event,busy){
 clock=t
 c=ctx;c.drawImage(back,0,0)
 for(let i=0;i<26;i++)box(sx+Math.sin(t+i*17)*h*.102,h*.68+i*h*.009,4+i%8,1,'#fff1b879')
+while(ripples.length&&t-ripples[0].start>1.35)ripples.shift()
+for(const wave of ripples){
+ const age=(t-wave.start)/1.35
+ if(age<0)continue
+ c.save()
+ c.globalAlpha=.85*(1-age)
+ for(const r of [age*19,age*19-6]){
+  if(r<1)continue
+  for(let j=0;j<36;j++){
+   const a=j*Math.PI/18
+   box(wave.x+r*Math.cos(a),wave.y+r*.22*Math.sin(a),2,1,j<18?'#ffe8b2':'#d5f9ff')
+  }
+ }
+ c.restore()
+}
 if(event!==null){
  // A band of light drifts over the valley and reflects in the ripples.
  const night=phase==='night',power=Math.sin(Math.PI*event)
@@ -141,6 +157,18 @@ if(x<w&&y<h)box(x,y,1,1,'#ffda89')
 }
 }
 const redraw=daylight.attach(scene,paint,draw,()=>({x:sx/w,y:sy/h,d:.24}),foreground)
+function ripple(e){
+ if(e.target.closest('a,button')||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const rect=scene.getBoundingClientRect()
+ const x=(e.clientX-rect.left)*w/rect.width,y=(e.clientY-rect.top)*h/rect.height
+ if(x<0||x>edge||y<h*.71||y>h*.97)return
+ const last=ripples.at(-1)
+ if(e.type==='pointermove'&&(e.pointerType==='touch'||last&&clock-last.start<.22))return
+ if(ripples.length>=6)ripples.shift()
+ ripples.push({x,y,start:clock})
+}
+scene.parentElement.addEventListener('pointermove',ripple,{passive:true})
+scene.parentElement.addEventListener('pointerdown',ripple,{passive:true})
 atlas.onload=redraw
 atlas.src='/photographer.png'
 let shooting=false

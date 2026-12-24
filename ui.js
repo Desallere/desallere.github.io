@@ -28,7 +28,8 @@ images.forEach(a=>a.onclick=e=>{
  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
  e.preventDefault()
  const album=a.closest('.story .plates')
- sequence=album?[...album.querySelectorAll('.zoom')]:images
+ const view=a.closest('[data-panel]')
+ sequence=view?[...view.querySelectorAll('.zoom')].filter(link=>!link.closest('[hidden]')):album?[...album.querySelectorAll('.zoom')]:images
  show(sequence.indexOf(a));modal.showModal()
 })
 
@@ -116,7 +117,7 @@ document.querySelector('#nav').addEventListener('click',e=>{
    target.classList.remove('arriving')
   }
  },{rootMargin:'56px 0px'})
- document.querySelectorAll('.entry,.listing,.poem-entry,.album,.plates .zoom,.block .row,.block .portrait,.story figure:not(.plates figure),.resources').forEach(el=>{
+ document.querySelectorAll('.bird-group,.bird-tile,.photo-row figure,.entry,.listing,.poem-entry,.album,.plates .zoom,.block .row,.block .portrait,.story figure:not(.plates figure),.resources').forEach(el=>{
   arrivals.observe(el)
   departures.observe(el)
  })
@@ -232,7 +233,7 @@ document.querySelector('#nav').addEventListener('click',e=>{
  for(const frame of document.querySelectorAll('.finder')){
   const card=frame.parentElement
   const link=card.matches('a')?card:card.querySelector('h2 a')
-  if(link)covers.set(link.pathname,frame)
+  if(link&&!link.hash)covers.set(link.pathname,frame)
   function aim(e){
    if(reduced.matches)return
    const r=frame.getBoundingClientRect()
